@@ -231,3 +231,4 @@ training/results/**/checkpoints/train_state_*.pt
 
 # Event rules prohibit submitting a Dockerfile; keep starter recipe locally only.
 /Dockerfile
+!docs/project/demo/two_rooms_ep2_seed1002.lmp

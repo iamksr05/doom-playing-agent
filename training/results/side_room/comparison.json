@@ -1,0 +1,80 @@
+[
+  {
+    "weights": "training/results/side_room/v1/checkpoints/ckpt_16384.pt",
+    "sha256": "c8ed79392d68f4f48d1700ae8dfd00e6ccaf8a719ba1633f258f96de648777c4",
+    "starter": 14,
+    "validation": 429,
+    "tasks": {
+      "combat": 111,
+      "navigation": 101,
+      "progression": 102,
+      "unlocked_door": 115
+    },
+    "eligible": false
+  },
+  {
+    "weights": "training/results/side_room/v1/checkpoints/ckpt_32768.pt",
+    "sha256": "36c79133b0b52347925a7872a0af3b14a5c07221350ce1a3fc6751adf3d1e5cc",
+    "starter": 13,
+    "validation": 413,
+    "tasks": {
+      "combat": 111,
+      "navigation": 100,
+      "progression": 98,
+      "unlocked_door": 104
+    },
+    "eligible": false
+  },
+  {
+    "weights": "training/results/side_room/v1/checkpoints/ckpt_65536.pt",
+    "sha256": "929af8de0976fbd71aaf4e40aebcf088035115052d7fbd4e5c3b755a9c6647fd",
+    "starter": 18,
+    "validation": 426,
+    "tasks": {
+      "combat": 114,
+      "navigation": 100,
+      "progression": 103,
+      "unlocked_door": 109
+    },
+    "eligible": false
+  },
+  {
+    "weights": "training/results/side_room/v2/checkpoints/ckpt_16384.pt",
+    "sha256": "9f022f188762cfa47a335198b9d317401f47c61a69a2332ba7af8d9dfbe06ce7",
+    "starter": 14,
+    "validation": 433,
+    "tasks": {
+      "combat": 114,
+      "navigation": 101,
+      "progression": 103,
+      "unlocked_door": 115
+    },
+    "eligible": false
+  },
+  {
+    "weights": "training/results/side_room/v2/checkpoints/ckpt_32768.pt",
+    "sha256": "700c535c13f7678617aa134d03b78ce0518318ac6e7a229f201865f264cdcf8e",
+    "starter": 13,
+    "validation": 432,
+    "tasks": {
+      "combat": 109,
+      "navigation": 101,
+      "progression": 110,
+      "unlocked_door": 112
+    },
+    "eligible": false
+  },
+  {
+    "weights": "training/results/side_room/v2/checkpoints/ckpt_65536.pt",
+    "sha256": "9aa64127dabed0f2f053445ccfba0951af1fd1783399364b945865b3dbdb6e8b",
+    "starter": 16,
+    "validation": 425,
+    "tasks": {
+      "combat": 112,
+      "navigation": 100,
+      "progression": 104,
+      "unlocked_door": 109
+    },
+    "eligible": false
+  }
+]

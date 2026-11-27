@@ -4,19 +4,16 @@
 ViZDoom runs DOOM; the organizers' doom_env converts the game into official sensor
 observations and applies nine-button actions. We did not build or replace that wrapper.
 
-**What does the agent see?** 64 normalized ray distances, six hit categories encoded
-as one-hot vectors, and 17 scaled vitals: 465 input values. It does not use RGB,
-absolute position, map names, or the training reward counters at inference.
+**What does the agent see?** Each PPO actor reads 465 values from the rays and vitals. A separate 42-parameter router keeps 20 presence indicators for previously observed ray categories, inventory flags and visible entities. A learned linear classifier selects an actor from this history. All selected button probabilities come from trained parameters.
+
+**How did you train the router?** We played each of 368 training maps once using a randomly chosen expert. The training manifest labelled key-progression episodes. We fitted the router on 8,758 sampled sensor histories, then froze it. Inference receives only official observations. This is supervised routing on top of reinforcement-learned actors.
 
 **What is PPO?** We let the policy play, estimate which choices were better than
 expected using a value network, then change action probabilities. PPO clips its
 policy objective to discourage excessively large changes on the same batch. This
 is not a guarantee against performance regressions, which our checkpoint curves show.
 
-**Why a simple model?** The MLP has 77,450 parameters. We implemented GRU and
-key-conditioned external-memory alternatives, but their earlier progression
-validation results did not justify using them. The MLP has no explicit episode
-memory: successful backtracking does not prove that it remembered a door.
+**Why use two policies?** Fine-tuning one network repeatedly traded door performance for key-search performance. A second PPO expert and a small learned router preserved useful behavior across tasks. The full checkpoint has 154,942 parameters. The router remembers what kinds of objects it has sensed during an episode. It does not store door coordinates.
 
 **Why mixed training?** Navigation-only training did not teach combat. Task sampling
 exposes one policy to navigation, key progression and combat while keeping evaluation
@@ -34,8 +31,7 @@ still cause failure. Repeated validation selection and historical navigation tes
 exposure limit what can be claimed about generalization. No hidden organizer maps
 were available to us.
 
-**What is the USP?** A small, inspectable sensor-only PPO system with explicit event
-telemetry and controlled memory experiments. Present measured strengths and failures;
+**What is the USP?** Learned routing between PPO experts, tested with paired seeds and public episode-level evidence. Present measured strengths and failures;
 do not claim novel memory improves performance when the evidence says otherwise.
 
 Demo: show the final results JSON and a selected success AND failure replay. Explain

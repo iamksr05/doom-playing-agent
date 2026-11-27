@@ -1,19 +1,14 @@
-# Representative official-map replays
+# Starter-map replays
 
-These are actual final-policy episodes, not scripted solutions:
+The selected routed policy reached 18 exits in 20 episodes, with two timeouts. These two recorded examples were played back in ViZDoom and matched the [verification record](../replay_verification.json).
 
-- `two_rooms_ep0_seed1000.lmp`: exit, 173 decisions (environment seed 0).
-- `two_rooms_ep1_seed1001.lmp`: timeout, 525 decisions (environment seed 1).
+| File | Environment seed | Outcome | Decisions |
+|---|---:|---|---:|
+| two_rooms_ep0_seed1000.lmp | 0 | Exit | 133 |
+| two_rooms_ep2_seed1002.lmp | 2 | Timeout | 525 |
 
-Both were replayed in ViZDoom and matched the recorded outcomes. The map is
-`maps/two_rooms.wad`, MAP01. The full 20-episode result is 7 exits, 13 timeouts,
-zero deaths and one total kill; do not present the successful replay as typical.
-
-Live demonstration of the successful fixed seed:
+The older two_rooms_ep1_seed1001.lmp is a historical timeout from the previous MLP. For a live demonstration of the selected policy, run from the repository root:
 
 ```sh
-.venv/bin/python -m training.demo --seed 0 --policy-seed 1000 --show
+.venv/bin/python -m training.demo --show --seed 0 --policy-seed 1000
 ```
-
-The viewer uses ViZDoom's native window; OpenCV is not required.
-Stop the demo with Ctrl+C in Terminal. Omit `--show` for headless execution.

@@ -1,0 +1,27 @@
+{
+  "sha256": "c48424a5b6b49ed55298fbcd6d9ef767189c1df94fd1d3c408ec1eb803183517",
+  "starter": 18,
+  "validation": 435,
+  "tasks": {
+    "combat": 114,
+    "navigation": 100,
+    "progression": 112,
+    "unlocked_door": 109
+  },
+  "eligible": true,
+  "promote": true,
+  "fresh": {
+    "baseline": {
+      "combat": 136,
+      "navigation": 148,
+      "progression": 145,
+      "unlocked_door": 124
+    },
+    "candidate": {
+      "combat": 145,
+      "navigation": 157,
+      "progression": 153,
+      "unlocked_door": 153
+    }
+  }
+}

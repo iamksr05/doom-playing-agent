@@ -1,7 +1,7 @@
 """Evaluation entry point. The scorer instantiates DoomAgent from this file.
 
 Contract: docs/CONTRACT.md §6.
-Loads trained Actor-Critic weights (MLP or GRU) from submission/weights/
+Loads the selected neural policy and its episode-memory configuration from submission/weights/
 and selects actions via stochastic Bernoulli sampling over all 9 buttons.
 """
 
@@ -16,6 +16,7 @@ from doom_env import CONTRACT_VERSION
 from submission.model import (
     NUM_ACTIONS,
     VITALS_SCALE,
+    ContextActorCritic,
     KeyMemoryActorCritic,
     RecurrentActorCritic,
     build_model_from_checkpoint,
@@ -86,7 +87,7 @@ class DoomAgent:
         self.model = build_model_from_checkpoint(ckpt).to(self.device)
         self.model.load_state_dict(ckpt["model_state_dict"])
         self.model.eval()
-        self.is_recurrent = isinstance(self.model, (RecurrentActorCritic, KeyMemoryActorCritic))
+        self.is_recurrent = isinstance(self.model, (RecurrentActorCritic, KeyMemoryActorCritic, ContextActorCritic))
         self.is_key_mem = isinstance(self.model, KeyMemoryActorCritic)
         self.clear_memory_each_step = bool(clear_memory_each_step)
         self.hidden_state = self.model.initial_state(1, self.device) if self.is_recurrent else None

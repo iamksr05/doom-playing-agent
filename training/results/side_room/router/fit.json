@@ -1,0 +1,9 @@
+{
+  "examples": 8758,
+  "episodes": 368,
+  "class_counts": [
+    5830,
+    2928
+  ],
+  "training_accuracy": 0.9825302362442017
+}

@@ -386,12 +386,56 @@ class KeyMemoryActorCritic(nn.Module):
         return sample, log_prob, value, next_state
 
 
+class ContextActorCritic(nn.Module):
+    """Two trained MLPs with a learned router and episode-local sensor history."""
+
+    arch = "context_moe"
+    context_dim = NUM_RAY_HIT_TYPES + 6 + 8
+
+    def __init__(self, hidden_dim, num_actions, expert_versions):
+        super().__init__()
+        if len(expert_versions) != 2:
+            raise ValueError("Expected two experts")
+        self.experts = nn.ModuleList(
+            ActorCritic(input_dim_for_version(v), hidden_dim, num_actions) for v in expert_versions
+        )
+        self.router = nn.Linear(self.context_dim, len(expert_versions))
+
+    @staticmethod
+    def evidence(x):
+        hit_types = x[:, NUM_RAYS:NUM_RAYS * (1 + NUM_RAY_HIT_TYPES)].reshape(-1, NUM_RAYS, NUM_RAY_HIT_TYPES)
+        key_flags = x[:, KEY_FLAGS_START:KEY_FLAGS_END]
+        entities = x[:, INPUT_DIM:]
+        # Presence indicators from the official nearest-entity encoding.
+        entity_flags = entities[:, [0, 6, 7, 8, 9, 13, 14, 15]]
+        return torch.cat((hit_types.amax(dim=1), key_flags, entity_flags), dim=1)
+
+    def initial_state(self, batch_size, device):
+        return torch.zeros(batch_size, self.context_dim, device=device)
+
+    @torch.no_grad()
+    def sample_step(self, x, state, generator=None):
+        state = torch.maximum(state, self.evidence(x))
+        selected = self.router(state).argmax(dim=-1)
+        outputs = [expert(x[:, :expert.input_dim]) for expert in self.experts]
+        batch = torch.arange(len(x), device=x.device)
+        logits = torch.stack([out[0] for out in outputs], dim=1)[batch, selected]
+        values = torch.stack([out[1] for out in outputs], dim=1)[batch, selected]
+        dist = Bernoulli(logits=logits)
+        actions = torch.bernoulli(dist.probs, generator=generator)
+        return actions, dist.log_prob(actions).sum(dim=-1), values, state
+
+
 def build_model_from_checkpoint(ckpt: dict) -> nn.Module:
     """Instantiate ActorCritic, RecurrentActorCritic, or KeyMemoryActorCritic from metadata."""
     arch = str(ckpt.get("arch", "mlp"))
     input_dim = int(ckpt["input_dim"])
     hidden_dim = int(ckpt["hidden_dim"])
     num_actions = int(ckpt["num_actions"])
+    if arch == "context_moe":
+        if input_dim != INPUT_DIM_V2:
+            raise ValueError("Context router requires v2 observations")
+        return ContextActorCritic(hidden_dim, num_actions, ckpt["expert_versions"])
     if arch == "mlp":
         return ActorCritic(input_dim=input_dim, hidden_dim=hidden_dim, num_actions=num_actions)
     if arch == "gru":

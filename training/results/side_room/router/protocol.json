@@ -1,0 +1,13 @@
+{
+  "seed": 5401,
+  "sources": [
+    "training/results/side_room/v1/checkpoints/ckpt_65536.pt",
+    "training/results/dual_target/broad/checkpoints/ckpt_16384.pt"
+  ],
+  "source_hashes": [
+    "929af8de0976fbd71aaf4e40aebcf088035115052d7fbd4e5c3b755a9c6647fd",
+    "22624ae85d88946bd8c34098d5c2953c5a67adffa81e04e5dd2b4672c68000fc"
+  ],
+  "training": "One rollout per practice map, independent random collector expert; up to 24 equally spaced sensor histories per rollout. Balanced logistic regression predicts progression task.",
+  "gate": "Frozen before evaluation. Require >=433/480 validation, >=16/20 starter, no validation task loss >6 vs submission. Then fresh total must improve with no fresh task loss >8/160."
+}

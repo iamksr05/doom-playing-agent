@@ -1,4 +1,16 @@
-# Reproducing the mixed-task agent
+# Reproduce the selected policy
+
+From the repository root, use the locked environment and Git LFS weights. To reproduce the side-room experiment, choose fresh output directories inside the repository:
+
+```sh
+.venv/bin/python -m training.side_room_campaign --out training/results/side_room_rerun
+.venv/bin/python -m training.side_room_router --run training/results/side_room_rerun --out training/results/side_room_rerun/router
+```
+
+The first command generates 48 side-room key layouts, 24 ordinary-door layouts and 32 reserved layouts. It mixes the 72 new practice layouts with 296 earlier training layouts and fine-tunes the 13/20 starter checkpoint. The second command fits the router from 368 practice episodes and evaluates the frozen checkpoint. The two source expert paths, hashes and selection rule are in [the router protocol](../../training/results/side_room/router/protocol.json). Episode and optimizer logs for both PPO variants are in [the experiment](../../training/results/side_room/). The immutable original MLP checkpoint is the baseline in the reserved comparison.
+
+## Earlier mixed-task PPO baseline
+
 
 Run commands from the repository root. Install the project's locked dependencies with
 `uv sync --group dev`, or use the existing `.venv/bin/python` as below.

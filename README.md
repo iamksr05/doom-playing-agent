@@ -1,21 +1,22 @@
-# Yugaantar2.0 - trained DOOM agent
+# Can It Play DOOM? | Yugaantar DevForge
 
-A sensor-only PyTorch agent trained with custom PPO across navigation, key progression,
-and combat. The final selected weights are in `submission/weights/ppo_pilot.pt`.
+A learned router uses official sensor history to choose between two custom PPO policies. The agent runs offline, clears its episode memory in `reset()`, and produces nine button choices every four game ticks. The scorer loads `submission/agent.py` and `submission/weights/ppo_pilot.pt`.
 
-- [Judge benchmark settings and raw episode logs](docs/project/benchmark/README.md)
-- [Measured results and limitations](docs/project/RESULTS.md)
+| Benchmark | Exits |
+|---|---:|
+| Starter map, 20 seeded episodes | 18/20 (90.0%) |
+| Generated validation, 24 layouts | 435/480 (90.6%) |
+| Reserved test, 32 new layouts | 608/640 (95.0%) |
+
+The previous policy reached 553/640 on the identical reserved episodes. On an earlier layout suite, the new policy reached 190/200 versus 195/200 for the previous policy. The organizers' hidden maps have not been evaluated.
+
 - [Two-page project brief](output/pdf/project_brief.pdf)
+- [Benchmark settings and raw logs](docs/project/benchmark/README.md)
+- [Selected weights and provenance](docs/project/FINAL_RESULTS.json)
+- [Results and limitations](docs/project/RESULTS.md)
 - [Reproduce training](docs/project/REPRODUCE.md)
 - [Inference and live demo](docs/project/INFERENCE.md)
-- [Judge preparation](docs/project/JUDGE_PREP.md)
-- [Publication checklist](docs/project/SUBMISSION_CHECKLIST.md)
-
-Generated-test exits: navigation **80/80**, key progression **37/40**, combat **78/80**.
-The supplied `two_rooms.wad` result is **7/20**. These are measured local results,
-not hidden-organizer-map performance. See the report for historical test exposure
-and benchmark limitations. Local validator passes; resource-check caveats are in
-`docs/project/validator_output.txt`.
+- [Desk-review questions](docs/project/JUDGE_PREP.md)
 
 ---
 

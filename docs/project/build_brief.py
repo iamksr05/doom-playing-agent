@@ -1,48 +1,115 @@
-"""Generate the two-page brief from frozen measured results (ReportLab required)."""
-import json
+"""Rebuild the selected agent's two-page PDF with ReportLab (authoring only)."""
 from pathlib import Path
+import json
+
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_LEFT
-from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-ROOT=Path(__file__).resolve().parents[2]
-r=json.loads((ROOT/'docs/project/FINAL_RESULTS.json').read_text())
-out=ROOT/'output/pdf';out.mkdir(parents=True,exist_ok=True)
-styles=getSampleStyleSheet()
-styles.add(ParagraphStyle(name='Body',fontName='Helvetica',fontSize=10,leading=14,spaceAfter=9,textColor=colors.HexColor('#263449')))
-styles['Title'].textColor=colors.HexColor('#10243a');styles['Title'].fontSize=26
-styles['Heading2'].textColor=colors.HexColor('#126c71');styles['Heading2'].spaceBefore=12
-story=[]
-def p(text):story.append(Paragraph(text,styles['Body']))
-def h(text):story.append(Paragraph(text,styles['Heading2']))
-def table(data):
- t=Table(data,colWidths=[155,115,115,115]);t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#10243a')),('TEXTCOLOR',(0,0),(-1,0),colors.white),('FONTNAME',(0,0),(-1,0),'Helvetica-Bold'),('FONTSIZE',(0,0),(-1,-1),9),('LEADING',(0,0),(-1,-1),12),('BOTTOMPADDING',(0,0),(-1,-1),9),('TOPPADDING',(0,0),(-1,-1),9),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.HexColor('#edf5f5'),colors.white]),('VALIGN',(0,0),(-1,-1),'TOP')]));story.append(t)
-story.append(Paragraph('Can It Play DOOM?',styles['Title']))
-p('<b>Yugaantar2.0 | Sensor-only reinforcement learning</b><br/>Custom PPO, a compact neural policy, and measured multi-task evaluation.')
-h('What we built')
-p('A single offline PyTorch policy turns the official spatial sensors into nine-button actions. ViZDoom runs the game; the unchanged organizer doom_env supplies observations and applies each action for four ticks. The agent learns through practice episodes, with no memorized action sequence or scripted steering.')
-h('Architecture')
-p('<b>64 ray distances + 64 x 6 hit-type features + 17 vitals = 465 inputs.</b><br/>Two 128-unit tanh layers feed nine Bernoulli action logits and a scalar value head. The network has 77,450 parameters. The value head helps PPO during training; inference samples the action head. Weights load once; reset clears episode state/RNG. No network, map IDs, absolute coordinates or training counters enter the policy.')
-h('Learning pipeline')
-p('Custom PPO uses 512-decision rollouts, four update epochs, minibatches of 128, learning rate 0.0003, discount 0.99, GAE 0.95 and clipping 0.2. CPU runs use one Torch thread. Episodes sample navigation/key progression/combat with 30%/40%/30% probabilities. The manifest contains 30 training, 10 validation and 10 test layouts; combat variants share navigation geometry within their own split.')
-p('Training rewards: exit +1, death -1, step -0.002, first key +0.25, first passable locked door after key +0.5, kill +0.3, damage -0.002 per point, and first 64-unit cell visit +0.01. Privileged state is used only for training rewards and evaluation. Event bonuses are paid once; raw rewards and components are logged separately.')
-h('USP: inspectable learning, evidence-led simplicity')
-p('We implemented both a GRU and key-conditioned external memory, then retained the simpler MLP when results did not support added complexity. Under the earlier 102,400-decision progression budget, validation exits were MLP 22/120, GRU 4/120 and custom memory 0/120. These are earlier-budget comparisons, not equal-budget comparisons with the final mixed agent. The contribution is a reproducible pipeline with explicit failure telemetry, not an unsupported novelty claim.')
-story.append(PageBreak())
-story.append(Paragraph('Measured results & limits',styles['Title']))
-p('Checkpoint selection is frozen before final test evaluation. The rule maximizes the mean of the three validation task-family exit rates; ties use combat kills/episode, fewer decisions and earlier checkpoints. Each map has 20 episodes: environment seeds 0-19, policy seeds 1000-1019, cap 2,100 ticks.')
-sel=r['selected'];test=r['test']['tasks'];random=r['random_test']['tasks']
-table([['Task','Selected validation','Final test exits','Random test exits']]+[[name.title(),f"{sel['tasks'][name]['exit']}/{sel['tasks'][name]['episodes']}",f"{test[name]['exit']}/{test[name]['episodes']}",f"{random[name]['exit']}/{random[name]['episodes']}"] for name in ['navigation','progression','combat']])
-h('Combat and progression detail')
-p(f"Final combat test: {test['combat']['kills']} total kills, {test['combat']['death']} deaths and {test['combat']['timeout']} timeouts across {test['combat']['episodes']} episodes. Progression test: {test['progression']['key']} episodes collected a key; {test['progression']['passable_after_key']} made a locked door passable after collection. Exits remain the primary reported outcome.")
-o=r['official_map'];p(f"Official integration map two_rooms.wad: {o['exits']}/20 exits, {o['deaths']} deaths, {o['timeouts']} timeouts, {o['kills_mean']:.2f} mean kills. This map is separate from our generated benchmark. A validator pass establishes integration and timing, not gameplay competence.")
-h('Reproducibility and deployment')
-p(f"Selected training checkpoint: {sel['decisions']:,} decisions; see docs/project/FINAL_RESULTS.json for provenance, every episode and candidates. SHA-256: <font size='8'>{r['submission_sha256']}</font>. Final weights live under submission/ and use Git LFS. Source includes generators, manifests with map hashes, PPO, event tests, evaluation, resume state handling and demo commands. Inference depends only on the official base-image packages.")
-h('What the evidence does not establish')
-p('Generated maps are small and do not cover the full hidden gauntlet, multiple locks, ambushes or scarce-resource combat. Navigation test geometries were inspected in earlier experiments; combat variants inherit that historical exposure. Progression test policy evaluation was reserved for the final freeze. Repeated validation selection is optimistic. The MLP has no explicit memory, so backtracking success is not proof of remembering doors. The official judge score and unseen-map performance remain unknown.')
-p('Resume restores optimizer and random states but starts a fresh game episode. Time-limit value estimates use the wrapper\'s stale terminal observation as a documented approximation. Local macOS checks do not establish Linux RAM limits or CUDA equivalence. Review the saved validator output for the exact checks performed.')
-def footer(c,doc):
- c.setFont('Helvetica',8);c.setFillColor(colors.HexColor('#66788a'));c.drawString(46,28,'Yugaantar2.0 | PPO agent | Measured results, not hidden-evaluator claims');c.drawRightString(550,28,str(doc.page))
-SimpleDocTemplate(str(out/'project_brief.pdf'),pagesize=(595.28,841.89),rightMargin=46,leftMargin=46,topMargin=38,bottomMargin=42).build(story,onFirstPage=footer,onLaterPages=footer)
-print(out/'project_brief.pdf')
+from reportlab.lib.enums import TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "output/pdf/project_brief.pdf"
+D = ROOT / "training/results/side_room/router"
+ink, teal, grey = "#182B33", "#00685D", "#425861"
+story = []
+
+
+def read(name):
+    return json.loads((D / name).read_text())
+
+
+def para(text, size=11, leading=15, color=ink, font="Helvetica", after=7):
+    style = ParagraphStyle("_", fontName=font, fontSize=size, leading=leading, textColor=colors.HexColor(color))
+    story.extend([Paragraph(text, style), Spacer(1, after)])
+
+
+def heading(text):
+    story.append(Spacer(1, 5))
+    para(text, 14, 18, teal, "Helvetica-Bold", 5)
+
+
+def table(header, rows, widths):
+    def cell(text, first, top):
+        style = ParagraphStyle("_", fontName="Helvetica-Bold" if top else "Helvetica",
+                               fontSize=10, leading=13, alignment=0 if first else TA_RIGHT,
+                               textColor=colors.white if top else colors.HexColor(ink))
+        return Paragraph(str(text), style)
+    data = [[cell(t, j == 0, i == 0) for j, t in enumerate(row)] for i, row in enumerate([header, *rows])]
+    t = Table(data, colWidths=widths, hAlign="LEFT")
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(teal)),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#EEF4F3"), colors.white]),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 9), ("RIGHTPADDING", (0, 0), (-1, -1), 9),
+        ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    story.extend([t, Spacer(1, 9)])
+
+
+def frame(c, doc):
+    w, h = A4
+    c.setTitle("Can It Play DOOM? | Yugaantar DevForge")
+    c.setFillColor(colors.HexColor(teal))
+    c.setFont("Helvetica-Bold", 9)
+    c.drawString(45, h-32, "YUGAANTAR DEVFORGE   /   TRACK 1")
+    c.setFillColor(colors.HexColor(grey))
+    c.drawRightString(w-45, h-32, "PROJECT BRIEF")
+    c.setStrokeColor(colors.HexColor("#C3D5D0"))
+    c.line(45, h-40, w-45, h-40)
+    c.line(45, 39, w-45, 39)
+    c.setFont("Helvetica", 9)
+    url = "https://github.com/iamksr05/doom-playing-agent"
+    c.drawString(45, 25, "github.com/iamksr05/doom-playing-agent")
+    c.linkURL(url, (45, 21, 238, 36))
+    c.drawRightString(w-45, 25, f"{doc.page} / 2")
+
+
+def rate(x, n):
+    return f"{x}/{n} ({100*x/n:.1f}%)"
+
+
+def main():
+    final = json.loads((ROOT/"docs/project/FINAL_RESULTS.json").read_text())
+    decision = read("decision.json")
+    base, new = decision["fresh"]["baseline"], decision["fresh"]["candidate"]
+    random = read("fresh_random.json")["tasks"]
+    para("Can It Play DOOM?", 30, 35, ink, "Helvetica-Bold")
+    para("Learning when to explore for a key", 18, 22, teal, after=12)
+    para("Two compact PPO policies learn different behaviors. A small trained classifier remembers which kinds of objects the agent has sensed and selects a policy for each decision. On 32 reserved layouts this design reached 608 exits in 640 episodes, up from 553 for the previous single policy.")
+
+    heading("How one decision reaches the game")
+    para("<b>Sense.</b> ViZDoom runs the level. The official wrapper provides 64 ray distances, ray hit types, player vitals and visible entities. Each actor reads 465 numbers from the rays and vitals.")
+    para("<b>Remember and choose.</b> The router keeps 20 presence indicators for ray categories, key inventory and visible entity classes observed in the episode. A linear classifier reads their running maxima and selects one of two learned actors. Reset clears that history.")
+    para("<b>Act.</b> The selected actor supplies nine probabilities. PyTorch samples the buttons and the wrapper holds them for four ticks. All 154,942 parameters load once from a bundled checkpoint. The policy runs offline using official observations.")
+
+    heading("Training and design choice")
+    para("The custom PPO loop uses 512-decision rollouts, four update epochs, minibatches of 128 and clipping at 0.2. An actor learns button probabilities. A critic estimates future return so training can compare an action's outcome with its expectation.")
+    para("The side-room curriculum added 48 layouts where the key sits beyond a side passage and 24 ordinary-door layouts to 296 prior practice layouts. Two 65,536-decision runs completed 756 episodes. Rewards included exit +1, first key +0.55 and a passable locked door after pickup +0.5. One resulting expert reached 18/20 on the starter map. The other selected expert came from earlier broad-map PPO training.")
+    para("To fit the router, we collected one rollout per practice layout using a randomly chosen expert. The training manifest supplied the progression label for 8,758 sampled sensor histories. Only the learned weights and episode-local sensory history are needed during play.")
+
+    story.append(PageBreak())
+    para("Measured performance", 26, 30, ink, "Helvetica-Bold")
+    para("Each pair used the same layouts and seeds. A win required an engine-confirmed exit within 2,100 ticks. The starter result counts 20 episodes on one map.", after=9)
+    table(["Evaluation", "Previous policy", "Selected policy"], [
+        ["Starter map", rate(7,20), rate(decision["starter"],20)],
+        ["24 validation layouts", rate(423,480), rate(decision["validation"],480)],
+        ["32 reserved layouts", rate(sum(base.values()),640), rate(sum(new.values()),640)],
+        ["10 earlier mixed layouts", rate(195,200), rate(190,200)]], [166, 155, 155])
+    heading("Reserved layouts by task")
+    table(["Task (160 episodes each)", "Random", "Previous", "Selected"], [
+        [title, random[k]["exit"], base[k], new[k]] for k,title in [
+            ("combat","Combat"),("navigation","Navigation"),("progression","Key progression"),("unlocked_door","Ordinary doors")]], [179,94,98,105])
+    para("The selected policy won 66 episodes that the previous policy lost and lost 11 that the previous policy won. The largest net gain was on ordinary doors. On the earlier mixed suite, key progression fell from 37/40 to 31/40.")
+    heading("Selection and limits")
+    para("The starter and validation suites were reused during development. We froze the router before evaluation. It cleared the requirements of 16/20 starter exits and 433/480 validation exits, then improved on all four reserved task groups. The reserved maps come from our procedural generator. Results on the organizers' hidden difficulty tiers and their weighted scoring system are unknown.")
+    heading("Verify this submission")
+    para("The repository includes PPO updates, training rewards, layout hashes, episode seeds, starter replays, the two expert checkpoints and routing data. Run <b>python validate.py --device cpu</b> for integration and latency. Use the benchmark guide to rerun the gameplay comparisons. Local macOS checks leave Linux resource enforcement and CUDA behavior unverified.")
+    para(f"Checkpoint SHA-256<br/>{final['submission_sha256']}", 8.5, 12, grey, after=1)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=45, rightMargin=45,
+                      topMargin=51, bottomMargin=47).build(story,onFirstPage=frame,onLaterPages=frame)
+
+
+if __name__ == "__main__":
+    main()

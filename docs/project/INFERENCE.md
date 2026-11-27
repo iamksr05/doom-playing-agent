@@ -3,8 +3,7 @@
 The evaluator imports `DoomAgent` from `submission/agent.py`. It loads
 `submission/weights/ppo_pilot.pt` once in its constructor. The filename is retained
 for interface compatibility; FINAL_RESULTS.json records the actual selected model.
-The final policy is a small PyTorch MLP. `reset()` resets the random generator, and
-`act()` performs one forward pass and samples nine Bernoulli button choices.
+The selected policy has two frozen PPO actors and a trained linear router. At each decision the router reads 20 indicators accumulated from official observations since reset. It selects the actor that supplies the nine sampled button choices. Each actor takes 64 ray distances, encoded hit types and 17 vitals. The router also uses the official visible-entity summary. `reset()` clears the indicator history and resets the policy RNG.
 No training data, manifest, network access, privileged game state or file writes
 are needed at inference. PyTorch and NumPy are already in the official base image;
 no additional submission dependencies are required.
