@@ -1,0 +1,14 @@
+{
+  "seeds": [
+    46,
+    47,
+    48
+  ],
+  "decisions_each": 65536,
+  "checkpoints": [
+    32768,
+    65536
+  ],
+  "rule": "Require >7 starter exits, >=423 expanded exits, no task losing >6 exits. Rank expanded exits then starter exits. Freeze before fresh test.",
+  "baseline_sha256": "46a80d55620011625b6c8c7090427ce191f6173fb60c5d8acb2949879fa27fff"
+}

@@ -1,0 +1,48 @@
+{
+  "winner": null,
+  "candidates": [
+    {
+      "weights": "training/results/last_hour/s46/checkpoints/ckpt_32768.pt",
+      "exits": 419,
+      "official": 11,
+      "eligible": false
+    },
+    {
+      "weights": "training/results/last_hour/s46/checkpoints/ckpt_65536.pt",
+      "exits": 434,
+      "official": 7,
+      "eligible": false
+    },
+    {
+      "weights": "training/results/last_hour/s47/checkpoints/ckpt_32768.pt",
+      "exits": 426,
+      "official": 6,
+      "eligible": false
+    },
+    {
+      "weights": "training/results/last_hour/s47/checkpoints/ckpt_65536.pt",
+      "exits": 432,
+      "official": 1,
+      "eligible": false
+    },
+    {
+      "weights": "training/results/last_hour/s48/checkpoints/ckpt_32768.pt",
+      "exits": 420,
+      "official": 9,
+      "eligible": false
+    },
+    {
+      "weights": "training/results/last_hour/s48/checkpoints/ckpt_65536.pt",
+      "exits": 432,
+      "official": 11,
+      "eligible": false
+    }
+  ],
+  "blend": {
+    "exits": 431,
+    "official": 7,
+    "eligible": false
+  },
+  "training_episodes": 1164,
+  "training_decisions": 196608
+}

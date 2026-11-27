@@ -1,0 +1,26 @@
+[
+  {
+    "outcome": "exit",
+    "file": "two_rooms_ep0_seed1000.lmp",
+    "decisions": 169,
+    "kills": 0,
+    "damage_taken": 12.0,
+    "door_passable": true
+  },
+  {
+    "outcome": "timeout",
+    "file": "two_rooms_ep1_seed1001.lmp",
+    "decisions": 525,
+    "kills": 0,
+    "damage_taken": 0.0,
+    "door_passable": false
+  },
+  {
+    "outcome": "death",
+    "file": "two_rooms_ep12_seed1012.lmp",
+    "decisions": 375,
+    "kills": 0,
+    "damage_taken": 102.0,
+    "door_passable": true
+  }
+]
