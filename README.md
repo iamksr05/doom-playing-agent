@@ -3,6 +3,7 @@
 A sensor-only PyTorch agent trained with custom PPO across navigation, key progression,
 and combat. The final selected weights are in `submission/weights/ppo_pilot.pt`.
 
+- [Judge benchmark settings and raw episode logs](docs/project/benchmark/README.md)
 - [Measured results and limitations](docs/project/RESULTS.md)
 - [Two-page project brief](output/pdf/project_brief.pdf)
 - [Reproduce training](docs/project/REPRODUCE.md)

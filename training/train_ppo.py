@@ -284,6 +284,7 @@ def train(
             "damage_penalty",
             "exploration_reward",
             "unlocked_door_reward",
+            "door_alignment_reward",
             "door_reversal_penalty",
             "obs_version",
             "episode_ticks",
@@ -357,7 +358,7 @@ def train(
 
     cur_tracker = _new_tracker(train_maps[cur_map_idx], cur_env)
     task_tracker = TaskRewardTracker(cur_env.privileged_state())
-    task_totals = dict(kill_bonus=0., damage_cost=0., exploration_bonus=0., unlocked_door_bonus=0., door_reversal_cost=0.)
+    task_totals = dict(kill_bonus=0., damage_cost=0., exploration_bonus=0., unlocked_door_bonus=0., door_reversal_cost=0., alignment_bonus=0.)
     ep_decisions = 0
     ep_env_reward = 0.0
     ep_train_reward = 0.0
@@ -450,6 +451,13 @@ def train(
                     cfg.unlocked_door_reward,
                     cfg.door_reversal_penalty,
                 )
+                if cfg.door_alignment_reward and not task_totals["alignment_bonus"]:
+                    # One payment per episode for approaching and facing an ordinary door.
+                    rays = obs["rays"]
+                    front = [63, 0, 1]
+                    aligned = (rays["hit_type"][front] == 2) & (rays["distance"][front] <= 64 / 1024)
+                    if aligned.any():
+                        task_comps["alignment_bonus"] = cfg.door_alignment_reward
                 for key, value in task_comps.items():
                     task_totals[key] += value
                 tr_r = comps["total"] + sum(task_comps.values())
@@ -509,7 +517,7 @@ def train(
                     if is_recurrent:
                         h_state = model.initial_state(1, "cpu")
                     task_tracker = TaskRewardTracker(cur_env.privileged_state())
-                    task_totals = dict(kill_bonus=0., damage_cost=0., exploration_bonus=0., unlocked_door_bonus=0., door_reversal_cost=0.)
+                    task_totals = dict(kill_bonus=0., damage_cost=0., exploration_bonus=0., unlocked_door_bonus=0., door_reversal_cost=0., alignment_bonus=0.)
                     ep_decisions = 0
                     ep_env_reward = 0.0
                     ep_train_reward = 0.0
@@ -707,6 +715,7 @@ def main() -> None:
     ap.add_argument("--kill-reward", type=float, default=0.0)
     ap.add_argument("--damage-penalty", type=float, default=0.0)
     ap.add_argument("--exploration-reward", type=float, default=0.0)
+    ap.add_argument("--door-alignment-reward", type=float, default=0.0)
     ap.add_argument("--unlocked-door-reward", type=float, default=0.0)
     ap.add_argument("--door-reversal-penalty", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=42)
@@ -730,6 +739,7 @@ def main() -> None:
         kill_reward=args.kill_reward,
         damage_penalty=args.damage_penalty,
         exploration_reward=args.exploration_reward,
+        door_alignment_reward=args.door_alignment_reward,
         unlocked_door_reward=args.unlocked_door_reward,
         door_reversal_penalty=args.door_reversal_penalty,
         seed=args.seed,

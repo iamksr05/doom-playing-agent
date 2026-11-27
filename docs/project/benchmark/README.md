@@ -1,0 +1,23 @@
+# Benchmark evidence
+
+The submitted MLP has 77,450 trainable parameters. Custom PPO trained for 1,024,000 decisions with seed 43. Validation selected the checkpoint at 921,600 decisions. The [training configuration](../../../training/results/mixed_1m_s43/summary.json) records the architecture, library versions, map hashes, reward coefficients and optimizer settings. The [episode log](../../../training/results/mixed_1m_s43/episodes.csv) records layouts, seeds, rewards and outcomes. The [update log](../../../training/results/mixed_1m_s43/updates.csv) records PPO losses, entropy, KL and throughput. [Checkpoint selection](../FINAL_RESULTS.json) identifies the submitted weights by SHA-256.
+
+Both local benchmarks used CPU inference, four game ticks per action, a 2,100-tick limit per episode, environment seeds 0–19 and corresponding policy seeds 1000–1019. Success means the engine reported an exit. Each layout received 20 episodes. The submitted agent achieved 7/20 exits on one starter layout, and 423/480 across 24 generated validation layouts. This validation set was reused during development. The organizers evaluate unseen maps with a separate weighted score covering exit, progression, exploration and combat. See the [official scoring description](../../EVALUATION.md).
+
+- [Starter episode results](../../../training/results/final_two_rooms/episodes.csv) include kills, damage, timeouts and door events.
+- [Generated validation episodes](expanded.json) include checkpoint and manifest hashes, seeds, exits, deaths, door and key events, kills, decisions and unique cells visited.
+- [Generated layout manifest](../../../training/expanded/manifest.json) identifies splits and WAD hashes.
+- [Selected agent trace](selected.csv) and [comparison trace](comparison.csv) record observations and actions before the first opening on identical starter episodes. The comparison weights are the procedural checkpoint at 614,400 decisions. In the 11 selected-agent episodes where the door never opened, a ray detected the door in all 11. Only one had a door within 64 map units on any of the three forward rays. These thresholds describe observed alignment, not the engine's exact activation condition.
+
+From the repository root with the project environment active, run the following commands with fresh output paths:
+
+```sh
+python validate.py --device cpu
+python -m training.eval_two_rooms --weights submission/weights/ppo_pilot.pt --out-dir /tmp/doom-starter-review
+python -m training.procedural.evaluate --weights submission/weights/ppo_pilot.pt --manifest training/expanded/manifest.json --split val --episodes 20 --out /tmp/doom-expanded-review.json
+python -m training.trace_doors submission/weights/ppo_pilot.pt /tmp/doom-selected-trace.csv
+```
+
+The trace columns count decisions: seen = any ray hit an ordinary door; near = any such hit within 64 units; facing_near = a near hit on ray 63, 0 or 1; facing_near_use = USE pressed during one of those decisions. opened_at is the first step with positive door clearance, or zero if never observed. Privileged engine state is read by the evaluator to measure outcomes. The submitted policy acts on official observations only.
+
+A subsequent 32,768-decision PPO experiment rewarded facing a nearby unlocked door once per episode. It reached 9/20 starter exits and 420/480 expanded exits. The predeclared requirement was at least 423/480, so the original weights remain selected. [Protocol and raw evaluations](../../../training/results/alignment_pilot), [training manifest](../../../training/results/door_pilot/manifest.json).

@@ -1,0 +1,1 @@
+One 32768-decision run; compare final weights only. Require >7/20 starter exits, >=423/480 expanded exits, and at most six lost exits per expanded task. Reused validation, no hidden-map estimate.
