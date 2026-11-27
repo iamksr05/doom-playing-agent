@@ -1,0 +1,75 @@
+{
+  "training_episodes": 786,
+  "checkpoints": [
+    {
+      "run": "broad",
+      "step": 16384,
+      "expanded": 437,
+      "starter": 4,
+      "sha256": "22624ae85d88946bd8c34098d5c2953c5a67adffa81e04e5dd2b4672c68000fc"
+    },
+    {
+      "run": "broad",
+      "step": 32768,
+      "expanded": 424,
+      "starter": 3,
+      "sha256": "db3774ad4555ea97e1c1bf3d721817933f5a5dddb4f3cf328ab79cef3a4cb2ce"
+    },
+    {
+      "run": "s50",
+      "step": 16384,
+      "expanded": 283,
+      "starter": 14,
+      "sha256": "2d7299463397bf9de68f8c266d2cfa3f89651c55c4bcd2cf272e5196e23ebb01"
+    },
+    {
+      "run": "s50",
+      "step": 32768,
+      "expanded": 297,
+      "starter": 18,
+      "sha256": "ae660054cb54404fd8b1a04fdb25faea870989d5deb4d4c8ae8dc28c295bb63f"
+    },
+    {
+      "run": "s50",
+      "step": 49152,
+      "expanded": 348,
+      "starter": 16,
+      "sha256": "e8682cc86c9adde2b1ad4d5d8ecbca68eb0e673af214b9b66e76b836c6f218cb"
+    },
+    {
+      "run": "s50",
+      "step": 65536,
+      "expanded": 334,
+      "starter": 16,
+      "sha256": "d0a2df0e2b139bede5f54b49c0d0338d5d6f6ed2cd58d5d18b19127a00acae41"
+    },
+    {
+      "run": "s51",
+      "step": 16384,
+      "expanded": 375,
+      "starter": 12,
+      "sha256": "c76c4d0f461dd65469caa4619c51d3df06e6c4e55b87a3a5a3952a037135fa1d"
+    },
+    {
+      "run": "s51",
+      "step": 32768,
+      "expanded": 397,
+      "starter": 10,
+      "sha256": "c67f40b0ed0990cdc4deb895fe7c94c7a9c15ed1a3510db7a7f9fae5e07df821"
+    },
+    {
+      "run": "s51",
+      "step": 49152,
+      "expanded": 401,
+      "starter": 11,
+      "sha256": "ecfcde3d14f561f59550f5581dd72afd3fa3e11f207498807330de7e7d92e9a5"
+    },
+    {
+      "run": "s51",
+      "step": 65536,
+      "expanded": 384,
+      "starter": 11,
+      "sha256": "0ed06a03fe412284c127065defbb002144a4bd22022c983c3bbec296c76f6138"
+    }
+  ]
+}

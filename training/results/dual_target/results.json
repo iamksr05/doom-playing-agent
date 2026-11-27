@@ -1,0 +1,50 @@
+[
+  {
+    "weights": "training/results/dual_target/s50/checkpoints/ckpt_16384.pt",
+    "starter": 14,
+    "expanded": 283,
+    "meets_targets": false
+  },
+  {
+    "weights": "training/results/dual_target/s50/checkpoints/ckpt_32768.pt",
+    "starter": 18,
+    "expanded": 297,
+    "meets_targets": false
+  },
+  {
+    "weights": "training/results/dual_target/s50/checkpoints/ckpt_49152.pt",
+    "starter": 16,
+    "expanded": 348,
+    "meets_targets": false
+  },
+  {
+    "weights": "training/results/dual_target/s50/checkpoints/ckpt_65536.pt",
+    "starter": 16,
+    "expanded": 334,
+    "meets_targets": false
+  },
+  {
+    "weights": "training/results/dual_target/s51/checkpoints/ckpt_16384.pt",
+    "starter": 12,
+    "expanded": 375,
+    "meets_targets": false
+  },
+  {
+    "weights": "training/results/dual_target/s51/checkpoints/ckpt_32768.pt",
+    "starter": 10,
+    "expanded": 397,
+    "meets_targets": false
+  },
+  {
+    "weights": "training/results/dual_target/s51/checkpoints/ckpt_49152.pt",
+    "starter": 11,
+    "expanded": 401,
+    "meets_targets": false
+  },
+  {
+    "weights": "training/results/dual_target/s51/checkpoints/ckpt_65536.pt",
+    "starter": 11,
+    "expanded": 384,
+    "meets_targets": false
+  }
+]
