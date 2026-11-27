@@ -1,0 +1,17 @@
+{
+  "winner": null,
+  "candidates": [
+    {
+      "weights": "training/results/varied_door/train/checkpoints/ckpt_32768.pt",
+      "exits": 417,
+      "official": 13,
+      "eligible": false
+    },
+    {
+      "weights": "training/results/varied_door/train/checkpoints/ckpt_65536.pt",
+      "exits": 429,
+      "official": 13,
+      "eligible": false
+    }
+  ]
+}

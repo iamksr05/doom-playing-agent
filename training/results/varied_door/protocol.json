@@ -1,0 +1,7 @@
+{
+  "seed": 49,
+  "decisions": 65536,
+  "checkpoint_every": 32768,
+  "rule": "Select on existing validation only: >=423 exits, >7 starter exits, each task at least baseline minus 6. Rank total exits then starter exits. Fresh test: require higher total exits and no task drop exceeding 5 percentage points. Otherwise retain baseline.",
+  "baseline_sha256": "46a80d55620011625b6c8c7090427ce191f6173fb60c5d8acb2949879fa27fff"
+}
